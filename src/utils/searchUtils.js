@@ -6,7 +6,6 @@ export function parseSearchPath(searchQuery) {
   const normalized = searchQuery.trim();
   
   // Split by dots, but keep bracket notation intact
-  // e.g., "employees[0].id" -> ["employees", "[0]", "id"]
   const parts = [];
   let current = '';
   let inBracket = false;
@@ -49,7 +48,6 @@ export function findNodeByPath(nodes, searchPath) {
   }
 
   // Convert search path array to string format matching our tree paths
-  // e.g., ["employees", "[0]", "id"] -> "employees[0].id"
   let pathString = '';
   for (let i = 0; i < searchPath.length; i++) {
     const part = searchPath[i];
