@@ -25,8 +25,8 @@ export default function JsonInput({ value, onChange, onGenerate, onClear, error 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-black border-r border-gray-200 dark:border-gray-700 shadow-xl">
       {/* Header */}
-      <div className="p-4 sm:p-6 lg:p-8 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-black dark:to-black">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-600 to-cyan-600 dark:from-white dark:to-white">
+      <div className="p-4 sm:p-6 lg:p-8 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-black">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
           JSON Tree Visualizer
         </h1>
         <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-2">
@@ -44,22 +44,22 @@ export default function JsonInput({ value, onChange, onGenerate, onClear, error 
           onChange={(e) => onChange(e.target.value)}
           placeholder={sampleJson}
           className="flex-1 w-full p-3 sm:p-4 rounded-xl border-2 border-gray-300 dark:border-gray-600 
-                     bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white
+                     bg-white dark:bg-gray-900 text-gray-900 dark:text-white
                      font-mono text-xs sm:text-sm resize-none focus:outline-none focus:ring-2 
-                     focus:ring-teal-500 dark:focus:ring-white focus:border-transparent
+                     focus:ring-gray-900 dark:focus:ring-white focus:border-transparent
                      placeholder:text-gray-400 dark:placeholder:text-gray-500
                      shadow-inner transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
         />
         
         {error && (
-          <div className="mt-3 p-3 sm:p-4 bg-red-50 dark:bg-gray-900 border-l-4 border-red-500 dark:border-red-500 rounded-r-xl shadow-md animate-fade-in">
+          <div className="mt-3 p-3 sm:p-4 bg-white dark:bg-gray-900 border-l-4 border-gray-900 dark:border-red-500 rounded-r-xl shadow-md animate-fade-in">
             <div className="flex items-start gap-2 sm:gap-3">
-              <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-gray-900 dark:text-red-400 shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm sm:text-base font-semibold text-red-800 dark:text-red-400 mb-1">
+                <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-red-400 mb-1">
                   Invalid JSON
                 </h3>
-                <p className="text-xs sm:text-sm text-red-700 dark:text-red-300 break-words">
+                <p className="text-xs sm:text-sm text-gray-700 dark:text-red-300 break-words">
                   {error}
                 </p>
               </div>
@@ -69,15 +69,15 @@ export default function JsonInput({ value, onChange, onGenerate, onClear, error 
       </div>
 
       {/* Action Buttons */}
-      <div className="p-4 sm:p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-black">
+      <div className="p-4 sm:p-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-black">
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={onGenerate}
-            className="flex-1 py-3 sm:py-3.5 px-6 bg-gradient-to-r from-teal-500 to-cyan-500 
-                       hover:from-teal-600 hover:to-cyan-600 dark:from-gray-800 dark:to-gray-800
-                       dark:hover:from-gray-700 dark:hover:to-gray-700 text-white font-semibold 
+            className="flex-1 py-3 sm:py-3.5 px-6 bg-gray-900 
+                       hover:bg-gray-800 dark:bg-gray-800
+                       dark:hover:bg-gray-700 text-white font-semibold 
                        rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl 
-                       focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 
+                       focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 
                        dark:focus:ring-white dark:focus:ring-offset-black active:scale-95 hover:scale-[1.02]
                        text-sm sm:text-base"
           >

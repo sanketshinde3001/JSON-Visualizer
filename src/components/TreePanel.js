@@ -4,13 +4,14 @@ import { useEffect, useState, useCallback } from 'react';
 import {
   ReactFlow,
   Background,
-  Controls,
   MiniMap,
   useNodesState,
   useEdgesState,
   useReactFlow,
   ReactFlowProvider,
   Panel,
+  getNodesBounds,
+  getViewportForBounds,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { generateTreeData, getLayoutedElements } from '@/utils/treeGenerator';
@@ -118,7 +119,7 @@ export default function TreePanel({ jsonData }) {
   const hasData = nodes.length > 0;
 
   return (
-    <div className="flex flex-col h-full bg-gradient-to-br from-gray-50 to-gray-100 dark:from-black dark:to-black">
+    <div className="flex flex-col h-full bg-white dark:bg-black">
       {/* Header Section */}
       <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-black shadow-sm">
         <div className="p-4 sm:p-6 pb-3 sm:pb-4">
@@ -147,7 +148,7 @@ export default function TreePanel({ jsonData }) {
       <div className="flex-1 relative">
         {copyMessage && (
           <div className="absolute top-2 sm:top-4 left-1/2 transform -translate-x-1/2 z-50 
-                          bg-green-500 dark:bg-gray-800 text-white px-3 sm:px-4 py-2 
+                          bg-gray-900 dark:bg-gray-800 text-white px-3 sm:px-4 py-2 
                           rounded-lg shadow-xl animate-fade-in text-xs sm:text-sm font-medium">
             {copyMessage}
           </div>
@@ -156,7 +157,7 @@ export default function TreePanel({ jsonData }) {
         {isGenerating ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center p-6">
-              <Loader2 className="inline-block animate-spin h-12 w-12 sm:h-16 sm:w-16 text-teal-600 dark:text-white mb-4" />
+              <Loader2 className="inline-block animate-spin h-12 w-12 sm:h-16 sm:w-16 text-gray-900 dark:text-white mb-4" />
               <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base font-medium">
                 Generating tree...
               </p>
@@ -176,13 +177,13 @@ export default function TreePanel({ jsonData }) {
         ) : (
           <div className="flex items-center justify-center h-full p-4 sm:p-6">
             <div className="text-center max-w-md">
-              <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-gray-900 dark:to-black 
+              <div className="bg-white dark:bg-black 
                               rounded-2xl p-8 sm:p-12 shadow-lg border border-gray-200 dark:border-gray-700">
-                <Folder className="w-16 h-16 sm:w-24 sm:h-24 mx-auto text-teal-500 dark:text-white mb-4" />
-                <p className="text-gray-700 dark:text-white text-base sm:text-lg font-semibold mb-2">
+                <Folder className="w-16 h-16 sm:w-24 sm:h-24 mx-auto text-gray-700 dark:text-white mb-4" />
+                <p className="text-gray-900 dark:text-white text-base sm:text-lg font-semibold mb-2">
                   Ready to Visualize
                 </p>
-                <p className="text-gray-500 dark:text-gray-300 text-xs sm:text-sm">
+                <p className="text-gray-600 dark:text-gray-300 text-xs sm:text-sm">
                   Enter JSON data and click <span className="font-semibold">Generate Tree</span> to see your data structure
                 </p>
               </div>
@@ -211,24 +212,48 @@ function TreeVisualization({ nodes, edges, onNodesChange, onEdgesChange, highlig
   }, [highlightedNodeId, nodes, reactFlowInstance]);
 
   const handleDownloadImage = useCallback(() => {
-    const viewportElement = document.querySelector('.react-flow__viewport');
-    if (viewportElement) {
-      toPng(viewportElement, {
-        backgroundColor: '#ffffff',
-        width: viewportElement.offsetWidth,
-        height: viewportElement.offsetHeight,
-      })
-        .then((dataUrl) => {
-          const link = document.createElement('a');
-          link.download = 'json-tree-visualization.png';
-          link.href = dataUrl;
-          link.click();
+    // Calculate bounds of all nodes with generous padding
+    const nodesBounds = getNodesBounds(nodes);
+    const padding = 100;
+    
+    const imageWidth = nodesBounds.width + padding * 2;
+    const imageHeight = nodesBounds.height + padding * 2;
+
+    const transform = getViewportForBounds(
+      nodesBounds,
+      imageWidth,
+      imageHeight,
+      0.5,
+      2,
+      padding / imageWidth // padding as ratio
+    );
+
+    // Apply the transform to show all nodes
+    reactFlowInstance.setViewport(transform, { duration: 0 });
+
+    // Wait for render then capture
+    setTimeout(() => {
+      const reactFlowWrapper = document.querySelector('.react-flow__renderer');
+      if (reactFlowWrapper) {
+        toPng(reactFlowWrapper, {
+          backgroundColor: '#ffffff',
+          cacheBust: true,
+          pixelRatio: 2,
+          width: imageWidth,
+          height: imageHeight,
         })
-        .catch((err) => {
-          console.error('Failed to download image:', err);
-        });
-    }
-  }, []);
+          .then((dataUrl) => {
+            const link = document.createElement('a');
+            link.download = 'json-tree-visualization.png';
+            link.href = dataUrl;
+            link.click();
+          })
+          .catch((err) => {
+            console.error('Failed to download image:', err);
+          });
+      }
+    }, 100);
+  }, [nodes, reactFlowInstance]);
 
   const handleZoomIn = useCallback(() => {
     reactFlowInstance.zoomIn({ duration: 300 });
@@ -280,10 +305,6 @@ function TreeVisualization({ nodes, edges, onNodesChange, onEdgesChange, highlig
           size={1}
           className="dark:opacity-20"
         />
-        <Controls 
-          className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg"
-          showInteractive={false}
-        />
         <MiniMap 
           nodeColor={(node) => {
             if (node.data?.highlighted) return '#facc15';
@@ -328,8 +349,8 @@ function TreeVisualization({ nodes, edges, onNodesChange, onEdgesChange, highlig
           
           <button
             onClick={handleDownloadImage}
-            className="p-1.5 sm:p-2 bg-teal-500 dark:bg-gray-800 border border-teal-600 dark:border-gray-600 
-                     rounded-lg shadow-lg hover:bg-teal-600 dark:hover:bg-gray-700 
+            className="p-1.5 sm:p-2 bg-gray-900 dark:bg-gray-800 border border-gray-900 dark:border-gray-600 
+                     rounded-lg shadow-lg hover:bg-gray-800 dark:hover:bg-gray-700 
                      transition-all duration-200 hover:scale-105 active:scale-95 text-white"
             title="Download as PNG"
           >
